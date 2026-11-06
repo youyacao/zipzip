@@ -1,10 +1,17 @@
-﻿using System.Collections.ObjectModel;
+// 版权所有 © 2026 优雅草科技
+// 作者：卓伊凡
+// 抖音号：zhuoivan
+// 微信号：yikeyouyacao
+// 邮箱：422108995@qq.com
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
 using Microsoft.Win32;
 using ZipZip.App.Models;
 using ZipZip.App.Services;
@@ -33,7 +40,6 @@ public partial class MainWindow : Window
         EntryGrid.ItemsSource = _entryView;
         RefreshRecent();
         ShowIdle();
-        ShellStatusText.Text = App.Settings.ShellMenuEnabled ? "右键菜单已集成" : "右键菜单未开启";
     }
 
     public void Stage(IReadOnlyList<string> paths, bool openDialog, bool focusPassword)
@@ -410,6 +416,8 @@ public partial class MainWindow : Window
         FormatHint.Text = _archivePath is null
             ? ""
             : $"{ArchiveService.Describe(_archivePath)} · {_entries.Count} 项 · " + (ArchiveService.CanEdit(_archivePath) ? "可以追加和删除" : "只能查看和解压");
+        var icon = _archivePath is null ? FormatIcons.LogoPack : FormatIcons.PackFor(_archivePath) ?? FormatIcons.LogoPack;
+        FormatIcon.Source = new BitmapImage(new Uri(icon, UriKind.Absolute));
         _entryView?.Refresh();
         UpdateButtons();
     }
@@ -429,7 +437,7 @@ public partial class MainWindow : Window
     {
         RecentList.ItemsSource = App.Settings.Recent
             .Where(File.Exists)
-            .Select(path => new RecentItem(path))
+            .Select(path => new RecentItem(path, FormatIcons.PackFor(path)))
             .ToList();
     }
 
@@ -673,11 +681,17 @@ public partial class MainWindow : Window
         var dialog = new SettingsWindow { Owner = this };
         if (dialog.ShowDialog() == true)
         {
-            ShellStatusText.Text = App.Settings.ShellMenuEnabled ? "右键菜单已集成" : "右键菜单未开启";
+            SetStatus(App.Settings.ShellMenuEnabled ? "右键菜单已集成" : "右键菜单未开启");
         }
     }
 
     private void About_Click(object sender, RoutedEventArgs e) => new AboutWindow { Owner = this }.ShowDialog();
+
+    private void OpenSite(object sender, RequestNavigateEventArgs e)
+    {
+        Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+        e.Handled = true;
+    }
 
     private void Search_Changed(object sender, System.Windows.Controls.TextChangedEventArgs e) => _entryView?.Refresh();
 

@@ -1,3 +1,8 @@
+// 版权所有 © 2026 优雅草科技
+// 作者：卓伊凡
+// 抖音号：zhuoivan
+// 微信号：yikeyouyacao
+// 邮箱：422108995@qq.com
 using System.IO;
 using System.Text.Json;
 using ZipZip.Core;
@@ -11,6 +16,7 @@ public sealed class AppSettings
     public bool AssociateArchives { get; set; }
     public string? RegisteredExe { get; set; }
     public bool AssociationApplied { get; set; }
+    public int ShellRevision { get; set; }
     public List<string> Recent { get; set; } = [];
 }
 
