@@ -13,20 +13,25 @@ internal static class ShellIntegration
 {
     private const int IconRevision = 2;
 
-    private static readonly (string Extension, string Ico)[] Formats =
+    private readonly record struct ShellFormat(string Extension, string Label, string Ico);
+
+    private static readonly ShellFormat[] Formats =
     [
-        (".zip", "zip.ico"),
-        (".bz2", "zip.ico"),
-        (".xz", "zip.ico"),
-        (".rar", "rar.ico"),
-        (".7z", "7z.ico"),
-        (".tar", "tar.ico"),
-        (".tgz", "tar.ico"),
-        (".tbz", "tar.ico"),
-        (".tbz2", "tar.ico"),
-        (".txz", "tar.ico"),
-        (".gz", "gz.ico")
+        new(".zip", "ZIP（.zip）", "zip.ico"),
+        new(".rar", "RAR（.rar）", "rar.ico"),
+        new(".7z", "7z（.7z）", "7z.ico"),
+        new(".tar", "TAR（.tar）", "tar.ico"),
+        new(".gz", "GZ（.gz）", "gz.ico"),
+        new(".bz2", "BZ2（.bz2）", "zip.ico"),
+        new(".xz", "XZ（.xz）", "zip.ico"),
+        new(".tgz", "TGZ（.tgz）", "tar.ico"),
+        new(".tbz", "TBZ（.tbz）", "tar.ico"),
+        new(".tbz2", "TBZ2（.tbz2）", "tar.ico"),
+        new(".txz", "TXZ（.txz）", "tar.ico")
     ];
+
+    public static IReadOnlyList<(string Extension, string Label)> AssociationChoices { get; } =
+        Formats.Select(format => (format.Extension, format.Label)).ToArray();
 
     private static readonly (string ClassPath, string Verb)[] Verbs =
     [
@@ -61,9 +66,15 @@ internal static class ShellIntegration
             settings.RegisteredExe = null;
         }
 
-        if (settings.AssociateArchives != settings.AssociationApplied || (settings.AssociateArchives && refresh))
+        var desired = DesiredExtensions(settings);
+        var remembered = RememberedExtensions(settings);
+        if (!desired.SetEquals(remembered) || (desired.Count > 0 && refresh))
         {
-            SetAssociation(exePath, settings.AssociateArchives);
+            SetAssociations(exePath, desired);
+            var chosen = desired.ToList();
+            settings.AssociatedExtensions = chosen;
+            settings.AppliedExtensions = chosen.ToList();
+            settings.AssociateArchives = desired.Count == Formats.Length;
             settings.AssociationApplied = settings.AssociateArchives;
         }
 
@@ -111,7 +122,7 @@ internal static class ShellIntegration
         NotifyShell();
     }
 
-    public static void SetAssociation(string exePath, bool enable)
+    public static void SetAssociations(string exePath, IReadOnlySet<string> enabled)
     {
         foreach (var format in Formats)
         {
@@ -127,7 +138,7 @@ internal static class ShellIntegration
             }
 
             using var key = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{format.Extension}");
-            if (enable)
+            if (enabled.Contains(format.Extension))
             {
                 var current = key.GetValue("") as string;
                 if (!string.IsNullOrEmpty(current) && !IsOurProgId(current))
@@ -152,6 +163,47 @@ internal static class ShellIntegration
         }
 
         NotifyShell();
+    }
+
+    private static HashSet<string> DesiredExtensions(AppSettings settings)
+    {
+        if (settings.AssociatedExtensions is not null)
+        {
+            return Normalize(settings.AssociatedExtensions);
+        }
+
+        return settings.AssociateArchives ? Normalize(Formats.Select(format => format.Extension)) : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static HashSet<string> RememberedExtensions(AppSettings settings)
+    {
+        if (settings.AppliedExtensions is not null)
+        {
+            return Normalize(settings.AppliedExtensions);
+        }
+
+        return settings.AssociationApplied ? Normalize(Formats.Select(format => format.Extension)) : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static HashSet<string> Normalize(IEnumerable<string> values)
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var value in values)
+        {
+            var extension = value.Trim().ToLowerInvariant();
+            if (!extension.StartsWith('.'))
+            {
+                extension = "." + extension;
+            }
+
+            var known = Formats.FirstOrDefault(format => format.Extension.Equals(extension, StringComparison.OrdinalIgnoreCase));
+            if (known.Extension is not null)
+            {
+                set.Add(known.Extension);
+            }
+        }
+
+        return set;
     }
 
     private static void WriteFormatIcon(string extension, string icon)

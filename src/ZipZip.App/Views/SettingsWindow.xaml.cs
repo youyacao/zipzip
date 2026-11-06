@@ -6,6 +6,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using ZipZip.App.Services;
 using ZipZip.Core;
 
@@ -13,6 +14,8 @@ namespace ZipZip.App.Views;
 
 public partial class SettingsWindow : Window
 {
+    private readonly List<(string Extension, CheckBox Box)> _formats = [];
+
     public SettingsWindow()
     {
         InitializeComponent();
@@ -26,7 +29,31 @@ public partial class SettingsWindow : Window
         PresetBox.SelectedItem = PresetBox.Items.OfType<PresetOption>().FirstOrDefault(item => item.Preset == App.Settings.DefaultPreset)
             ?? PresetBox.Items[2];
         ShellBox.IsChecked = App.Settings.ShellMenuEnabled;
-        AssociateBox.IsChecked = App.Settings.AssociateArchives;
+        HashSet<string> selected;
+        if (App.Settings.AssociatedExtensions is not null)
+        {
+            selected = App.Settings.AssociatedExtensions.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+        else if (App.Settings.AssociateArchives)
+        {
+            selected = ShellIntegration.AssociationChoices.Select(item => item.Extension).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+        else
+        {
+            selected = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        }
+        foreach (var format in ShellIntegration.AssociationChoices)
+        {
+            var box = new CheckBox
+            {
+                Content = format.Label,
+                IsChecked = selected.Contains(format.Extension),
+                Margin = new Thickness(0, 0, 16, 8),
+                MinWidth = 150
+            };
+            _formats.Add((format.Extension, box));
+            FormatPanel.Children.Add(box);
+        }
     }
 
     private void OpenLog_Click(object sender, RoutedEventArgs e)
@@ -39,7 +66,7 @@ public partial class SettingsWindow : Window
     {
         App.Settings.DefaultPreset = (PresetBox.SelectedItem as PresetOption)?.Preset ?? CompressionPreset.Balanced;
         App.Settings.ShellMenuEnabled = ShellBox.IsChecked == true;
-        App.Settings.AssociateArchives = AssociateBox.IsChecked == true;
+        App.Settings.AssociatedExtensions = _formats.Where(item => item.Box.IsChecked == true).Select(item => item.Extension).ToList();
         try
         {
             ShellIntegration.Apply(App.Settings, App.ExePath);

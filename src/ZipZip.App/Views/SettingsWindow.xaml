@@ -8,7 +8,7 @@
 <Window x:Class="ZipZip.App.Views.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="设置" Width="480" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+        Title="设置" Width="520" SizeToContent="Height" WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize" ShowInTaskbar="False">
     <StackPanel Margin="24">
         <TextBlock Text="设置" FontSize="20" FontWeight="SemiBold" />
@@ -17,9 +17,10 @@
         <TextBlock Text="默认压缩方式" Style="{StaticResource FieldLabel}" />
         <ComboBox x:Name="PresetBox" DisplayMemberPath="Label" Margin="0,0,0,16" />
 
-        <CheckBox x:Name="ShellBox" Content="在资源管理器右键菜单里显示 ZipZip" Margin="0,0,0,10" />
-        <CheckBox x:Name="AssociateBox" Content="双击 ZIP、RAR、7z 时用 ZipZip 打开" Margin="0,0,0,8" />
-        <TextBlock Text="右键菜单不需要管理员。双击关联会改掉当前用户的默认打开方式，可以随时在这里关掉，关掉后会尽量恢复原来的程序。" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+        <CheckBox x:Name="ShellBox" Content="在资源管理器右键菜单里显示 ZipZip" Margin="0,0,0,14" />
+        <TextBlock Text="双击这些格式时用 ZipZip 打开" Style="{StaticResource FieldLabel}" />
+        <TextBlock Text="默认可以全部关联。取消勾选的格式不会关联；已经关联的格式关掉后，会尽量恢复原来的程序。" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <WrapPanel x:Name="FormatPanel" />
 
         <Button Content="打开日志文件夹" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,16,0,0" Click="OpenLog_Click" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">

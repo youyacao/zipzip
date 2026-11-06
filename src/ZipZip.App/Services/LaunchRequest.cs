@@ -15,7 +15,8 @@ public enum AppVerb
     Compress,
     QuickCompress,
     ExtractHere,
-    ExtractTo
+    ExtractTo,
+    Associate
 }
 
 public sealed record LaunchRequest(AppVerb Verb, IReadOnlyList<string> Paths)
@@ -35,8 +36,20 @@ public sealed record LaunchRequest(AppVerb Verb, IReadOnlyList<string> Paths)
             "--quick-compress" => AppVerb.QuickCompress,
             "--extract-here" => AppVerb.ExtractHere,
             "--extract-to" => AppVerb.ExtractTo,
+            "--associate" => AppVerb.Associate,
             _ => AppVerb.None
         };
+
+        if (verb == AppVerb.Associate)
+        {
+            var extensions = args.Skip(1)
+                .Select(item => item.Trim().Trim('"').ToLowerInvariant())
+                .Where(item => item.Length > 0)
+                .Select(item => item.StartsWith('.') ? item : "." + item)
+                .Distinct()
+                .ToList();
+            return new LaunchRequest(AppVerb.Associate, extensions);
+        }
 
         if (verb == AppVerb.None && args.Length == 1 && (File.Exists(args[0]) || Directory.Exists(args[0])))
         {

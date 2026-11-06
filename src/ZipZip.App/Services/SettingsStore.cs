@@ -16,6 +16,8 @@ public sealed class AppSettings
     public bool AssociateArchives { get; set; }
     public string? RegisteredExe { get; set; }
     public bool AssociationApplied { get; set; }
+    public List<string>? AssociatedExtensions { get; set; }
+    public List<string>? AppliedExtensions { get; set; }
     public int ShellRevision { get; set; }
     public List<string> Recent { get; set; } = [];
 }

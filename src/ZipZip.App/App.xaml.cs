@@ -1,4 +1,4 @@
-// 版权所有 © 2026 优雅草科技
+﻿// 版权所有 © 2026 优雅草科技
 // 作者：卓伊凡
 // 抖音号：zhuoivan
 // 微信号：yikeyouyacao
@@ -26,6 +26,13 @@ public partial class App : Application
         DispatcherUnhandledException += OnUnhandled;
 
         Settings = SettingsStore.Load();
+        var request = LaunchRequest.Parse(e.Args);
+        if (request.Verb == AppVerb.Associate)
+        {
+            Settings.AssociatedExtensions = request.Paths.ToList();
+        }
+
+        var associationFailed = false;
         try
         {
             if (!string.IsNullOrEmpty(ExePath))
@@ -35,10 +42,15 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
+            associationFailed = true;
             AppLog.Error("右键菜单注册失败", ex);
         }
 
-        var request = LaunchRequest.Parse(e.Args);
+        if (request.Verb == AppVerb.Associate)
+        {
+            Shutdown(associationFailed ? 1 : 0);
+            return;
+        }
         if (request.Verb is AppVerb.Compress or AppVerb.QuickCompress or AppVerb.ExtractHere or AppVerb.ExtractTo)
         {
             var collected = await ShellBatch.CollectAsync(request.Verb.ToString(), request.Paths);
