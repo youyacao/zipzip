@@ -1,0 +1,23 @@
+<Window x:Class="ZipZip.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="设置" Width="480" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize" ShowInTaskbar="False">
+    <StackPanel Margin="24">
+        <TextBlock Text="设置" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock Text="这些选项只保存在这台电脑的当前用户下。" Style="{StaticResource MutedText}" Margin="0,6,0,16" TextWrapping="Wrap" />
+
+        <TextBlock Text="默认压缩方式" Style="{StaticResource FieldLabel}" />
+        <ComboBox x:Name="PresetBox" DisplayMemberPath="Label" Margin="0,0,0,16" />
+
+        <CheckBox x:Name="ShellBox" Content="在资源管理器右键菜单里显示 ZipZip" Margin="0,0,0,10" />
+        <CheckBox x:Name="AssociateBox" Content="双击 ZIP、RAR、7z 时用 ZipZip 打开" Margin="0,0,0,8" />
+        <TextBlock Text="右键菜单不需要管理员。双击关联会改掉当前用户的默认打开方式，可以随时在这里关掉，关掉后会尽量恢复原来的程序。" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+
+        <Button Content="打开日志文件夹" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,16,0,0" Click="OpenLog_Click" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="取消" Style="{StaticResource SecondaryButton}" IsCancel="True" Margin="0,0,8,0" />
+            <Button Content="保存" Style="{StaticResource PrimaryButton}" IsDefault="True" Click="Save_Click" />
+        </StackPanel>
+    </StackPanel>
+</Window>

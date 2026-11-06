@@ -1,0 +1,24 @@
+<Window x:Class="ZipZip.App.Views.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="关于 ZipZip" Width="520" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+    <StackPanel Margin="28">
+        <StackPanel Orientation="Horizontal">
+            <Image Source="pack://application:,,,/Assets/zipzip.png" Width="48" Height="48" />
+            <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="优雅草 ZipZip" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock x:Name="VersionText" Style="{StaticResource MutedText}" Margin="0,4,0,0" />
+            </StackPanel>
+        </StackPanel>
+        <TextBlock Text="唰唰两下，压好解好。没有广告，没有会员，只有快。" Margin="0,18,0,8" TextWrapping="Wrap" FontSize="14" />
+        <TextBlock Text="出品：优雅草科技。核心的压缩、解压、加密全部免费，界面里没有推荐安装，退出后也不驻留后台。" Style="{StaticResource MutedText}" TextWrapping="Wrap" />
+        <TextBlock Text="可以做的事" FontWeight="SemiBold" Margin="0,18,0,6" />
+        <TextBlock TextWrapping="Wrap" LineHeight="22" Text="创建 ZIP，并可用 AES-256 加密。解压 ZIP、RAR、7z、TAR、GZ。打开压缩包先看内容，再整包解压或只解勾选的文件。拖入文件、批量解压、进度和剩余时间、资源管理器右键。" />
+        <TextBlock Text="RAR 压缩需要官方授权，这一版只解压 RAR，不生成 RAR。" Style="{StaticResource MutedText}" Margin="0,8,0,0" TextWrapping="Wrap" />
+        <TextBlock Text="源码" FontWeight="SemiBold" Margin="0,16,0,6" />
+        <TextBox IsReadOnly="True" Text="https://gitcode.com/youyacao/zipzip" Margin="0,0,0,6" />
+        <TextBox IsReadOnly="True" Text="https://github.com/youyacao/zipzip" />
+        <Button Content="关闭" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Margin="0,18,0,0" IsCancel="True" />
+    </StackPanel>
+</Window>
