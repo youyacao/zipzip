@@ -10,6 +10,8 @@ public static class ProductInfo
     public const string Version = "v1.0.2";
     public const string FooterCopyright = "版权信息 v1.0.2";
     public const string Release = "2026年11月6日 优雅草科技卓伊凡 发布";
+    public const string Company = "成都市一颗优雅草科技有限公司";
+    public const string CompanySite = "https://www.youyacao.com";
     public const string SiteName = "优雅草软件大全";
-    public const string SiteUrl = "https://www.youycao.cn";
+    public const string SiteUrl = "https://www.youyacao.cn";
 }

@@ -148,19 +148,20 @@ dotnet test ZipZip.sln -c Release
 dotnet run --project src/ZipZip.App/ZipZip.App.csproj
 ```
 
-生成给别人用的单文件（64 位，自包含）：
+生成安装包（64 位，自包含，目标电脑不必另装 .NET）：
 
 ```powershell
-dotnet publish src/ZipZip.App/ZipZip.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+dotnet publish src/ZipZip.App/ZipZip.App.csproj -c Release -r win-x64 --self-contained true -o artifacts/publish/win-x64
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer/ZipZip.iss
 ```
 
-输出在：
+安装包在：
 
 ```text
-src/ZipZip.App/bin/Release/net8.0-windows/win-x64/publish/ZipZip.exe
+artifacts/installer/优雅草ZipZip-v1.0.2-安装程序.exe
 ```
 
-如果目标电脑已经有 .NET 8 桌面运行时，可以去掉 `--self-contained true`，包会小很多。
+安装向导使用简体中文。第一页是《用户协议》，下一页是《隐私政策》，两页都要勾选同意才能继续。安装程序上写明开发商为成都市一颗优雅草科技有限公司，公司官网 www.youyacao.com，优雅草软件大全官网 www.youyacao.cn。协议正文在 `installer/用户协议.txt` 和 `installer/隐私政策.txt`。默认安装到当前用户目录，不需要管理员权限。
 
 ## 项目结构
 

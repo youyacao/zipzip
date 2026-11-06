@@ -1,4 +1,4 @@
-<!--
+﻿<!--
   版权所有 © 2026 优雅草科技
   作者：卓伊凡
   抖音号：zhuoivan
@@ -168,7 +168,7 @@
                 <TextBlock DockPanel.Dock="Right" Style="{StaticResource MutedText}" VerticalAlignment="Center">
                     <Run Text="版权信息 v1.0.2" />
                     <Run Text="    " />
-                    <Hyperlink NavigateUri="https://www.youycao.cn" RequestNavigate="OpenSite" Style="{StaticResource FooterLink}">优雅草软件大全</Hyperlink>
+                    <Hyperlink NavigateUri="https://www.youyacao.cn" RequestNavigate="OpenSite" Style="{StaticResource FooterLink}">优雅草软件大全</Hyperlink>
                 </TextBlock>
                 <TextBlock x:Name="StatusText" Style="{StaticResource MutedText}" Text="就绪" VerticalAlignment="Center" />
             </DockPanel>
