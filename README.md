@@ -1,3 +1,7 @@
+
+# 优雅草ZipZip快速纯净无广告免费压缩解压工具windows版本发布v1.0.3
+
+
 # 优雅草 ZipZip
 
 优雅草 ZipZip 是给 Windows 做的压缩解压工具。打开就能用，压完就走：没有广告，没有会员，核心功能不收费。
@@ -15,6 +19,17 @@
 
 - https://gitcode.com/youyacao/zipzip
 - https://github.com/youyacao/zipzip
+
+
+
+
+# 软件下载地址：
+
+
+https://youyacao.lanzouq.com/ikqxP4exswxa
+
+
+
 
 ## 它解决什么问题
 
@@ -48,6 +63,16 @@ ZipZip 只做这一件事，并且把三件不该出现的东西拿掉：
 智能默认是「标准」压缩档。普通使用不用改参数。需要更快时选「存储」或「快速」，需要更小选「较小」。
 
 大文件压缩会走多线程 Deflate。一次解压多个压缩包时，最多同时处理 4 个。单个 ZIP 的目录结构仍然按格式顺序写入，这样加密和 Zip64 才可靠。
+
+
+## 截图
+![](https://qiniudoccun.youyacao.com//youyacaodoc_4bff6c1cf15fcab9612734e218c3eccd.png)
+![](https://qiniudoccun.youyacao.com//youyacaodoc_96d711ca1dd974e20339c1bb74918c1a.png)
+![](https://qiniudoccun.youyacao.com//youyacaodoc_7a0c134dd9ef5cf3e278eb4e618e3d4b.png)
+![](https://qiniudoccun.youyacao.com//youyacaodoc_26134ca8936d4022ffd0663b90f3b71f.png)
+![](https://qiniudoccun.youyacao.com//youyacaodoc_17dc345fb4e3541fc2e0d768690436c2.png)
+
+
 
 ## 还没做、后面再加的
 
