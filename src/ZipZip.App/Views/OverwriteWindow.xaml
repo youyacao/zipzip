@@ -1,3 +1,10 @@
+<!--
+  版权所有 © 2026 优雅草科技
+  作者：卓伊凡
+  抖音号：zhuoivan
+  微信号：yikeyouyacao
+  邮箱：422108995@qq.com
+-->
 <Window x:Class="ZipZip.App.Views.OverwriteWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"

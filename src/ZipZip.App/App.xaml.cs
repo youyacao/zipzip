@@ -1,4 +1,9 @@
-﻿using System.Windows;
+// 版权所有 © 2026 优雅草科技
+// 作者：卓伊凡
+// 抖音号：zhuoivan
+// 微信号：yikeyouyacao
+// 邮箱：422108995@qq.com
+using System.Windows;
 using System.Windows.Threading;
 using ZipZip.App.Services;
 using ZipZip.App.Views;
