@@ -153,6 +153,8 @@ public partial class TaskWindow : Window
 
     private void Cancel_Click(object sender, RoutedEventArgs e) => _cts.Cancel();
 
+    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
     private void Reveal_Click(object sender, RoutedEventArgs e)
     {
         if (string.IsNullOrEmpty(_resultPath))

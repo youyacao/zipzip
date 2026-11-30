@@ -1,7 +1,7 @@
-﻿; 优雅草 ZipZip v1.0.4 安装脚本
+﻿; 优雅草 ZipZip v1.0.5 安装脚本
 ; 开发商：成都市一颗优雅草科技有限公司
 
-#define AppVersion "1.0.4"
+#define AppVersion "1.0.5"
 #define PublishDir "..\artifacts\publish\win-x64"
 
 [Setup]
@@ -23,7 +23,7 @@ DefaultDirName={autopf}\优雅草 ZipZip
 DefaultGroupName=优雅草 ZipZip
 AllowNoIcons=yes
 OutputDir=..\artifacts\installer
-OutputBaseFilename=优雅草ZipZip-v1.0.4-安装程序
+OutputBaseFilename=优雅草ZipZip-v1.0.5-安装程序
 SetupIconFile=..\src\ZipZip.App\Assets\icons\logo.ico
 UninstallDisplayIcon={app}\ZipZip.exe
 UninstallDisplayName=优雅草 ZipZip

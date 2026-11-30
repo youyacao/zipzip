@@ -19,7 +19,7 @@
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
             <Button x:Name="RevealButton" Content="打开所在位置" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Visibility="Collapsed" Click="Reveal_Click" />
             <Button x:Name="CancelButton" Content="取消" Style="{StaticResource SecondaryButton}" Click="Cancel_Click" />
-            <Button x:Name="CloseButton" Content="关闭" Style="{StaticResource PrimaryButton}" Visibility="Collapsed" IsCancel="True" />
+            <Button x:Name="CloseButton" Content="关闭" Style="{StaticResource PrimaryButton}" Visibility="Collapsed" Click="Close_Click" />
         </StackPanel>
     </StackPanel>
 </Window>

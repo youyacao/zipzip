@@ -11,7 +11,7 @@ namespace ZipZip.App.Services;
 
 internal static class ShellIntegration
 {
-    private const int IconRevision = 3;
+    private const int IconRevision = 4;
 
     private readonly record struct ShellFormat(string Extension, string Label, string Ico);
 
@@ -37,10 +37,18 @@ internal static class ShellIntegration
     [
         (@"*", "ZipZip"),
         (@"*", "ZipZip.Compress"),
+        (@"*", "ZipZip.Here"),
+        (@"*", "ZipZip.Add"),
         (@"*", "ZipZip.Encrypt"),
+        (@"*", "ZipZip.Store"),
+        (@"*", "ZipZip.Smallest"),
         ("Directory", "ZipZip"),
         ("Directory", "ZipZip.Compress"),
+        ("Directory", "ZipZip.Here"),
+        ("Directory", "ZipZip.Add"),
         ("Directory", "ZipZip.Encrypt"),
+        ("Directory", "ZipZip.Store"),
+        ("Directory", "ZipZip.Smallest"),
         ..Formats.SelectMany(format => new[]
         {
             ($@"SystemFileAssociations\{format.Extension}", "ZipZip.Open"),
@@ -88,8 +96,14 @@ internal static class ShellIntegration
     {
         UninstallMenu();
         var logo = FormatIcons.IcoPath(exePath, "logo.ico");
-        WriteCompressMenu("*", exePath, logo);
-        WriteCompressMenu("Directory", exePath, logo);
+        foreach (var root in new[] { "*", "Directory" })
+        {
+            WriteVerb(root, "ZipZip.Here", "ZipZip 压缩到当前文件夹", exePath, "--quick-compress \"%1\"", logo);
+            WriteVerb(root, "ZipZip.Add", "ZipZip 添加到压缩文件…", exePath, "--add \"%1\"", logo);
+            WriteVerb(root, "ZipZip.Encrypt", "ZipZip 压缩并加密…", exePath, "--compress \"%1\"", logo);
+            WriteVerb(root, "ZipZip.Store", "ZipZip 仅打包（不压缩）", exePath, "--quick-store \"%1\"", logo);
+            WriteVerb(root, "ZipZip.Smallest", "ZipZip 压缩为较小体积", exePath, "--quick-smallest \"%1\"", logo);
+        }
         foreach (var format in Formats)
         {
             var root = $@"SystemFileAssociations\{format.Extension}";
@@ -215,39 +229,6 @@ internal static class ShellIntegration
     private static bool IsOurProgId(string? progId) =>
         string.Equals(progId, "ZipZip.Archive", StringComparison.OrdinalIgnoreCase)
         || (progId?.StartsWith("ZipZip.Format", StringComparison.OrdinalIgnoreCase) ?? false);
-
-    private static readonly (string Key, string Label, string Arguments, bool SeparatorBefore)[] CompressCommands =
-    [
-        ("01.Here", "压缩到当前文件夹", "--quick-compress \"%1\"", false),
-        ("02.Add", "添加到压缩文件…", "--add \"%1\"", false),
-        ("03.Encrypt", "压缩并加密…", "--compress \"%1\"", false),
-        ("04.Store", "仅打包（不压缩）", "--quick-store \"%1\"", true),
-        ("05.Smallest", "压缩为较小体积", "--quick-smallest \"%1\"", false)
-    ];
-
-    private static void WriteCompressMenu(string classPath, string exePath, string icon)
-    {
-        using var menu = Registry.CurrentUser.CreateSubKey($@"Software\Classes\{classPath}\shell\ZipZip");
-        menu.SetValue("MUIVerb", "ZipZip");
-        menu.SetValue("Icon", icon);
-        menu.SetValue("SubCommands", "");
-        menu.SetValue("MultiSelectModel", "Player");
-        foreach (var item in CompressCommands)
-        {
-            using var key = menu.CreateSubKey($@"shell\{item.Key}");
-            key.SetValue("MUIVerb", item.Label);
-            key.SetValue("", item.Label);
-            key.SetValue("Icon", icon);
-            key.SetValue("MultiSelectModel", "Player");
-            if (item.SeparatorBefore)
-            {
-                key.SetValue("CommandFlags", 0x20, RegistryValueKind.DWord);
-            }
-
-            using var command = key.CreateSubKey("command");
-            command.SetValue("", $"\"{exePath}\" {item.Arguments}");
-        }
-    }
 
     private static void WriteVerb(string classPath, string verb, string label, string exePath, string arguments, string icon)
     {
