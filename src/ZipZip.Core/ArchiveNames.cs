@@ -24,17 +24,6 @@ public static class ArchiveNames
             parent = Path.GetPathRoot(first) ?? Environment.CurrentDirectory;
         }
 
-        if (fulls.Count > 1 && SameDirectory(fulls))
-        {
-            var common = parent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            var outside = Path.GetDirectoryName(common);
-            var folderName = Path.GetFileName(common);
-            if (!string.IsNullOrEmpty(outside) && !string.IsNullOrWhiteSpace(folderName))
-            {
-                return NextAvailableFile(Path.Combine(outside, folderName + ".zip"));
-            }
-        }
-
         var baseName = fulls.Count == 1
             ? Path.GetFileName(first)
             : Path.GetFileName(parent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
@@ -44,12 +33,6 @@ public static class ArchiveNames
         }
 
         return NextAvailableFile(Path.Combine(parent, baseName + ".zip"));
-    }
-
-    private static bool SameDirectory(IReadOnlyList<string> fulls)
-    {
-        var firstParent = Path.GetDirectoryName(fulls[0]);
-        return fulls.All(path => string.Equals(Path.GetDirectoryName(path), firstParent, StringComparison.OrdinalIgnoreCase));
     }
 
     public static string SuggestExtractDirectory(string archivePath)

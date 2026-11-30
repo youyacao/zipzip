@@ -51,7 +51,7 @@ public partial class App : Application
             Shutdown(associationFailed ? 1 : 0);
             return;
         }
-        if (request.Verb is AppVerb.Compress or AppVerb.QuickCompress or AppVerb.ExtractHere or AppVerb.ExtractTo)
+        if (request.Verb is AppVerb.Compress or AppVerb.Add or AppVerb.QuickCompress or AppVerb.QuickStore or AppVerb.QuickSmallest or AppVerb.ExtractHere or AppVerb.ExtractTo)
         {
             var collected = await ShellBatch.CollectAsync(request.Verb.ToString(), request.Paths);
             if (collected is null)
@@ -70,6 +70,17 @@ public partial class App : Application
                 break;
             case AppVerb.QuickCompress when request.Paths.Count > 0:
                 TaskWindow.RunCompress(request.Paths, Settings.DefaultPreset, password: null);
+                break;
+            case AppVerb.QuickStore when request.Paths.Count > 0:
+                TaskWindow.RunCompress(request.Paths, CompressionPreset.Store, password: null);
+                break;
+            case AppVerb.QuickSmallest when request.Paths.Count > 0:
+                TaskWindow.RunCompress(request.Paths, CompressionPreset.Smallest, password: null);
+                break;
+            case AppVerb.Add when request.Paths.Count > 0:
+                var adding = new MainWindow();
+                adding.Show();
+                adding.Stage(request.Paths, openDialog: true, focusPassword: false);
                 break;
             case AppVerb.ExtractHere when request.Paths.Count > 0:
                 TaskWindow.RunExtract(request.Paths, namedFolder: false);

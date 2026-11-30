@@ -104,10 +104,13 @@ ZipZip 只做这一件事，并且把三件不该出现的东西拿掉：
 
 程序第一次正常启动时，会在当前用户下注册这些菜单，不改系统级设置，也不弹安装向导：
 
-文件和文件夹：
+文件和文件夹上会多出一个 ZipZip 菜单：
 
-- ZipZip 压缩为 ZIP
-- ZipZip 压缩并加密…
+- 压缩到当前文件夹：在这些文件所在的文件夹里生成 ZIP。选中多项时，压缩包用当前文件夹的名字
+- 添加到压缩文件…：自己选保存位置、压缩档和是否加密
+- 压缩并加密…
+- 仅打包（不压缩）
+- 压缩为较小体积
 
 压缩包（zip、rar、7z、tar、gz、tgz、bz2、xz）：
 
@@ -115,7 +118,7 @@ ZipZip 只做这一件事，并且把三件不该出现的东西拿掉：
 - 用 ZipZip 解压到当前文件夹
 - 用 ZipZip 解压到同名文件夹
 
-资源管理器如果一次启动了多个进程，程序会在大约 0.3 秒内把它们收成一次操作，所以多选文件会打进同一个 ZIP，多选压缩包会一起解压。
+资源管理器会为每个选中的文件单独启动一次程序。ZipZip 会等这次选择到齐，再打成同一个 ZIP，多选压缩包也会一起解压。
 
 「解压到当前文件夹」遇到同名文件会直接覆盖。「解压到同名文件夹」会在压缩包旁边新建一个文件夹。
 
@@ -131,8 +134,11 @@ ZipZip 只做这一件事，并且把三件不该出现的东西拿掉：
 ZipZip.exe
 ZipZip.exe --help
 ZipZip.exe --open "D:\资料\合同.zip"
+ZipZip.exe --add "D:\资料\a.txt" "D:\资料\b"
 ZipZip.exe --compress "D:\资料\a.txt" "D:\资料\b"
 ZipZip.exe --quick-compress "D:\资料\照片"
+ZipZip.exe --quick-store "D:\资料\照片"
+ZipZip.exe --quick-smallest "D:\资料\照片"
 ZipZip.exe --extract-here "D:\资料\合同.zip"
 ZipZip.exe --extract-to "D:\资料\合同.rar"
 ```
@@ -141,8 +147,11 @@ ZipZip.exe --extract-to "D:\资料\合同.rar"
 | --- | --- |
 | 无参数 | 打开主窗口 |
 | `--open` | 打开压缩包并预览。如果传进来的不是压缩包，就放进待压缩列表 |
-| `--compress` | 带着这些文件打开主窗口，并弹出加密压缩对话框 |
-| `--quick-compress` | 按当前默认压缩档，直接在旁边生成 ZIP，不加密 |
+| `--add` | 弹出压缩窗口，可改保存位置、压缩档和加密 |
+| `--compress` | 弹出压缩窗口，并直接进入加密 |
+| `--quick-compress` | 按当前默认压缩档，在文件所在文件夹生成 ZIP |
+| `--quick-store` | 只打包，不压缩 |
+| `--quick-smallest` | 用较小体积压缩到当前文件夹 |
 | `--extract-here` | 解压到压缩包所在文件夹，同名文件覆盖 |
 | `--extract-to` | 解压到同名文件夹 |
 | `--help` | 打开关于窗口 |

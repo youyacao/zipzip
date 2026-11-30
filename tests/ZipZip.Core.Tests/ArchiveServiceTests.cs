@@ -301,7 +301,7 @@ public class ArchiveServiceTests
     }
 
     [Fact]
-    public void Compress_folder_contents_makes_one_zip_beside_the_folder()
+    public void Compress_selected_files_stay_in_the_current_folder()
     {
         using var temp = new TempFolder();
         var folder = Path.Combine(temp.Path, "public");
@@ -314,8 +314,7 @@ public class ArchiveServiceTests
         File.WriteAllText(Path.Combine(folder, "robots.txt"), "ok");
         var children = Directory.GetFileSystemEntries(folder);
         var destination = ArchiveNames.SuggestZipPath(children);
-        Assert.Equal(Path.Combine(temp.Path, "public.zip"), destination);
-        Assert.False(destination.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(Path.Combine(folder, "public.zip"), destination);
 
         _service.CompressZip(new CompressRequest
         {
@@ -324,7 +323,7 @@ public class ArchiveServiceTests
             Preset = CompressionPreset.Fast
         }, null, CancellationToken.None);
 
-        Assert.Empty(Directory.GetFiles(folder, "*.zip"));
+        Assert.True(File.Exists(destination));
         var keys = Keys(destination);
         Assert.Contains("_nuxt/index.html", keys);
         Assert.Contains("account/index.html", keys);
