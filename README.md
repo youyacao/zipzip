@@ -1,5 +1,5 @@
 
-# 优雅草ZipZip快速纯净无广告免费压缩解压工具windows版本发布v1.0.3
+# 优雅草ZipZip快速纯净无广告免费压缩解压工具windows版本发布v1.0.4
 
 
 # 优雅草 ZipZip
@@ -10,8 +10,9 @@
 
 - 产品名：优雅草 ZipZip
 - 出品：优雅草科技
-- 当前版本：v1.0.3
-- 发布：2026年11月6日 优雅草科技卓伊凡 发布
+- 当前版本：v1.0.4
+- 发布：2026年11月30日 优雅草科技卓伊凡 发布
+- 更新日志：[changelog.md](changelog.md)
 - 平台：Windows 10 及以上，64 位
 - 协议：MIT，见 [LICENSE](LICENSE)
 
@@ -183,7 +184,7 @@ dotnet publish src/ZipZip.App/ZipZip.App.csproj -c Release -r win-x64 --self-con
 安装包在：
 
 ```text
-artifacts/installer/优雅草ZipZip-v1.0.3-安装程序.exe
+artifacts/installer/优雅草ZipZip-v1.0.4-安装程序.exe
 ```
 
 安装向导使用简体中文。先是《用户协议》，然后是《隐私政策》，两页都要勾选同意才能继续。文件复制完成后，会列出全部压缩格式的勾选框，默认全选，取消勾选则不关联该格式。安装程序上写明开发商为成都市一颗优雅草科技有限公司，公司官网 www.youyacao.com，优雅草软件大全官网 www.youyacao.cn。协议正文在 `installer/用户协议.txt` 和 `installer/隐私政策.txt`。默认安装到当前用户目录，不需要管理员权限。

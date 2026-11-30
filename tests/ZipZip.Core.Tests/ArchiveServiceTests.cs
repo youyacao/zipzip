@@ -266,4 +266,112 @@ public class ArchiveServiceTests
         var second = ArchiveNames.AllocateDirectory(Path.Combine(temp.Path, "照片"), reserved);
         Assert.NotEqual(first, second);
     }
+
+    [Fact]
+    public void Compress_folder_keeps_structure_and_does_not_drop_a_zip_inside()
+    {
+        using var temp = new TempFolder();
+        var folder = Path.Combine(temp.Path, "public");
+        Directory.CreateDirectory(Path.Combine(folder, "_nuxt"));
+        Directory.CreateDirectory(Path.Combine(folder, "account"));
+        Directory.CreateDirectory(Path.Combine(folder, "promotion-orders"));
+        File.WriteAllText(Path.Combine(folder, "_nuxt", "app.js"), "js");
+        File.WriteAllText(Path.Combine(folder, "account", "index.html"), "a");
+        File.WriteAllText(Path.Combine(folder, "promotion-orders", "index.html"), "p");
+        File.WriteAllText(Path.Combine(folder, "index.html"), "home");
+        File.WriteAllText(Path.Combine(folder, "robots.txt"), "ok");
+
+        var destination = ArchiveNames.SuggestZipPath([folder]);
+        Assert.Equal(Path.Combine(temp.Path, "public.zip"), destination);
+        _service.CompressZip(new CompressRequest
+        {
+            Sources = [folder],
+            DestinationPath = destination,
+            Preset = CompressionPreset.Fast
+        }, null, CancellationToken.None);
+
+        Assert.False(File.Exists(Path.Combine(folder, "public.zip")));
+        var keys = Keys(destination);
+        Assert.Contains("public/_nuxt/app.js", keys);
+        Assert.Contains("public/account/index.html", keys);
+        Assert.Contains("public/promotion-orders/index.html", keys);
+        Assert.Contains("public/index.html", keys);
+        Assert.Contains("public/robots.txt", keys);
+        Assert.DoesNotContain(keys, key => key.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void Compress_folder_contents_makes_one_zip_beside_the_folder()
+    {
+        using var temp = new TempFolder();
+        var folder = Path.Combine(temp.Path, "public");
+        foreach (var name in new[] { "account", "_nuxt", "promotion-orders", "sdk", "songs", "tasks", "music" })
+        {
+            Directory.CreateDirectory(Path.Combine(folder, name));
+            File.WriteAllText(Path.Combine(folder, name, "index.html"), name);
+        }
+
+        File.WriteAllText(Path.Combine(folder, "robots.txt"), "ok");
+        var children = Directory.GetFileSystemEntries(folder);
+        var destination = ArchiveNames.SuggestZipPath(children);
+        Assert.Equal(Path.Combine(temp.Path, "public.zip"), destination);
+        Assert.False(destination.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+
+        _service.CompressZip(new CompressRequest
+        {
+            Sources = children,
+            DestinationPath = destination,
+            Preset = CompressionPreset.Fast
+        }, null, CancellationToken.None);
+
+        Assert.Empty(Directory.GetFiles(folder, "*.zip"));
+        var keys = Keys(destination);
+        Assert.Contains("_nuxt/index.html", keys);
+        Assert.Contains("account/index.html", keys);
+        Assert.Contains("promotion-orders/index.html", keys);
+        Assert.Contains("sdk/index.html", keys);
+        Assert.Contains("songs/index.html", keys);
+        Assert.Contains("tasks/index.html", keys);
+        Assert.Contains("music/index.html", keys);
+        Assert.Contains("robots.txt", keys);
+        Assert.DoesNotContain(keys, key => key.Contains("public.zip", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private List<string> Keys(string zip) =>
+        _service.List(zip, null).Select(entry => entry.Key.Replace('\\', '/')).ToList();
+}
+
+public class PathBurstTests
+{
+    [Fact]
+    public async Task Late_paths_join_the_same_archive_batch()
+    {
+        using var temp = new TempFolder();
+        var files = new[] { "a.txt", "b.txt", "c.txt", "_nuxt.txt" }
+            .Select(name => Path.Combine(temp.Path, name))
+            .ToList();
+        foreach (var file in files)
+        {
+            File.WriteAllText(file, "x");
+        }
+
+        var verb = "burst-" + Guid.NewGuid().ToString("N");
+        var first = PathBurst.SubmitAsync(verb, [files[0]]);
+        var second = Task.Run(async () =>
+        {
+            await Task.Delay(250);
+            return await PathBurst.SubmitAsync(verb, [files[1], files[2]]);
+        });
+        var third = Task.Run(async () =>
+        {
+            await Task.Delay(800);
+            return await PathBurst.SubmitAsync(verb, [files[3]]);
+        });
+
+        var results = await Task.WhenAll(first, second, third);
+        var batches = results.Where(batch => batch is not null).ToList();
+        Assert.Single(batches);
+        Assert.Equal(4, batches[0]!.Count);
+        Assert.Contains(files[3], batches[0]!);
+    }
 }

@@ -14,29 +14,42 @@ public static class ArchiveNames
             throw new ZipZipException("没有选择要压缩的文件。");
         }
 
-        var first = Path.GetFullPath(sources[0].TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        var fulls = sources
+            .Select(source => Path.GetFullPath(source.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)))
+            .ToList();
+        var first = fulls[0];
         var parent = Path.GetDirectoryName(first);
         if (string.IsNullOrEmpty(parent))
         {
             parent = Path.GetPathRoot(first) ?? Environment.CurrentDirectory;
         }
 
-        string baseName;
-        if (sources.Count == 1)
+        if (fulls.Count > 1 && SameDirectory(fulls))
         {
-            baseName = Path.GetFileName(first);
-        }
-        else
-        {
-            baseName = Path.GetFileName(parent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            var common = parent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            var outside = Path.GetDirectoryName(common);
+            var folderName = Path.GetFileName(common);
+            if (!string.IsNullOrEmpty(outside) && !string.IsNullOrWhiteSpace(folderName))
+            {
+                return NextAvailableFile(Path.Combine(outside, folderName + ".zip"));
+            }
         }
 
+        var baseName = fulls.Count == 1
+            ? Path.GetFileName(first)
+            : Path.GetFileName(parent.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
         if (string.IsNullOrWhiteSpace(baseName))
         {
             baseName = "压缩包";
         }
 
         return NextAvailableFile(Path.Combine(parent, baseName + ".zip"));
+    }
+
+    private static bool SameDirectory(IReadOnlyList<string> fulls)
+    {
+        var firstParent = Path.GetDirectoryName(fulls[0]);
+        return fulls.All(path => string.Equals(Path.GetDirectoryName(path), firstParent, StringComparison.OrdinalIgnoreCase));
     }
 
     public static string SuggestExtractDirectory(string archivePath)
